@@ -138,7 +138,7 @@ table.doc tfoot td{font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style>
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
 @media (max-width:760px){.modes{grid-template-columns:minmax(0,1fr)}}
 .mode{display:grid;gap:2px;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .mode b{font-family:var(--f-display);font-size:15px;letter-spacing:.03em}
@@ -169,7 +169,7 @@ a.btnlink:hover{border-color:var(--accent)}
   <header class="top">
     <div>
       <h1>U.S. Shipping Documents</h1>
-      <p class="sub">Choose what you are shipping, fill one request, and get the matching documents: commercial invoice, shipper's letter of instruction, FTA certification of origin, return and repair declarations, TIB worksheet and a partner government agency checklist.</p>
+      <p class="sub">Choose import or export, fill one shipping request, and get the matching documents and a checklist of everything else the shipment needs, including other government agency requirements for the goods.</p>
     </div>
     <div class="tools">
       <span class="loadex"><select id="exsel" aria-label="Example"><option value="">Load an example…</option></select></span>
@@ -179,9 +179,8 @@ a.btnlink:hover{border-color:var(--accent)}
   </header>
 
   <div class="modes" role="group" aria-label="Shipment type">
-    <button type="button" class="mode" data-mode="exp"><span class="n">1</span><b>U.S. export</b><span>EAR classification, SLI and FTA certification</span></button>
-    <button type="button" class="mode" data-mode="ctl"><span class="n">2</span><b>U.S. export control</b><span>ITAR and EAR, SLI with State Department data, FTA certification</span></button>
-    <button type="button" class="mode" data-mode="imp"><span class="n">3</span><b>U.S. import</b><span>TIB, goods returned, repairs, FTA claim and other agency documents</span></button>
+    <button type="button" class="mode" data-mode="imp"><span class="n">A</span><b>U.S. import</b><span>Shipping request, commercial invoice, bill of lading, FTA certification, TIB / return / repair declarations, document and other-agency checklist</span></button>
+    <button type="button" class="mode" data-mode="exp"><span class="n">B</span><b>U.S. export</b><span>Shipping request, commercial invoice, bill of lading, SLI, FTA certification, EAR and ITAR data, document checklist</span></button>
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Documents" id="tabs"></nav>
@@ -270,33 +269,52 @@ const PGA={
  alcohol:{l:"Alcoholic beverages",a:"TTB (and FDA)",d:["Federal Basic Permit as importer","Certificate of Label Approval (COLA)","FDA Prior Notice also applies"],c:"27 U.S.C. 203; 27 CFR Parts 4, 5, 7"},
  wildlife:{l:"Fish, wildlife and wildlife products",a:"U.S. Fish & Wildlife Service",d:["FWS Form 3-177 declaration","CITES permits for listed species","Entry through a designated port"],c:"50 CFR Part 14"}};
 const PGA_HINT=[[/^72/,"steel"],[/^730[1-6]/,"steel"],[/^76/,"alum"],[/^44|^9403[3-6]/,"plant"],[/^0[24]|^1601|^1602/,"meat"],[/^0[3-9]|^1[0-9]|^2[01]/,"food"],[/^220[3-8]/,"alcohol"],[/^30/,"drug"],[/^33/,"drug"],[/^2844/,"nuclear"],[/^3808/,"pest"],[/^2[89]/,"chem"],[/^870[1-5]|^8711/,"vehicle"],[/^4011|^8708|^8512|^6506/,"vequip"],[/^851[78]|^852[5-8]/,"rf"],[/^9018|^9019|^9021/,"device"],[/^9022|^9013|^8514/,"radiation"],[/^93/,"arms"],[/^9503|^9504|^9505/,"cpsc"]];
+const XPGA={
+ food:["FDA / destination","Certificate of Free Sale from FDA if the buyer's country asks; destination import permit or health certificate"],
+ device:["FDA (CDRH)","Export certificate (Certificate to Foreign Government, or Certificate of Exportability for devices not cleared in the U.S.) if the buyer's country asks"],
+ radiation:["FDA (CDRH) / BIS","CDRH export certificate if asked; check the EAR classification (lasers and imaging items can be controlled)"],
+ drug:["FDA / DEA","Certificate to Foreign Government if asked; DEA export permit or declaration for controlled substances"],
+ nuclear:["NRC","NRC export license or general license under 10 CFR Part 110"],
+ steel:["Destination","Mill test certificate for the buyer; check the destination's steel import rules (licences, quotas, safeguards)"],
+ alum:["Destination","Mill test certificate for the buyer; check the destination's aluminum import rules"],
+ plant:["USDA APHIS","Phytosanitary certificate (APHIS PCIT) where the destination requires one; ISPM 15 mark on wood packaging; fumigation certificate if required"],
+ meat:["USDA FSIS","FSIS export certificate (FSIS Form 9060-5) meeting the destination's requirements"],
+ chem:["EPA","TSCA section 12(b) export notice for chemicals that need one; Safety Data Sheet"],
+ pest:["EPA","Foreign purchaser acknowledgement statement for pesticides not registered in the U.S. (FIFRA section 17(a))"],
+ vehicle:["CBP","Used vehicles: title and ownership documents to CBP at the port at least 72 hours before export (19 CFR 192.2)"],
+ vequip:["Destination","Check the destination's safety and type-approval rules"],
+ rf:["BIS / destination","Check the EAR classification (encryption items: 5A002, 5A992 and similar); destination radio type approval"],
+ cpsc:["CPSC","Only for products that do not meet a U.S. consumer product safety rule: notify CPSC at least 30 days before export (16 CFR Part 1019)"],
+ arms:["DDTC / BIS","Export license or exemption from DDTC (ITAR), or BIS license for 600-series and EAR firearms"],
+ alcohol:["TTB / destination","Certificate of origin or free sale as the destination asks; TTB export records"],
+ wildlife:["U.S. Fish & Wildlife Service","FWS Form 3-177 declaration; CITES export permit for listed species; designated port"]};
 const pgaHint=hts=>{const d=digits(hts);for(const [re,k] of PGA_HINT)if(re.test(d))return k;return ""};
 const TIB={"9813.00.05":["Articles to be repaired, altered or processed",2],"9813.00.20":["Samples solely for taking orders",1.1],"9813.00.30":["Articles solely for testing, experimental or review purposes",2],"9813.00.50":["Professional equipment and tools of trade",1.1]};
 
 /* ---------- form definition ---------- */
-const E=["exp","ctl"],I=["imp"],ALL=["exp","ctl","imp"];
+const E=["exp"],I=["imp"],ALL=["exp","imp"];
 const norm=f=>{let [k,l,t,sh,req]=f;if(sh===1&&req===undefined)req=1;return [k,l,t,sh,req]};
 const sel=(o)=>"sel:"+o;
 const FIELDS=[
  {s:"Requestor",t:{all:"The person or department asking for the shipment"},f:[
   ["req_name","Requestor name",,1],["req_dept","Department",sel("|Engineering|Maintenance (MRO)|Materials|Quality|Sales|Purchasing|R&D|Other"),1],["req_email","Email"],["req_date","Date submitted","date",1],["ship_date","Ship / arrival date","date",1]]},
- {s:{exp:"U.S. principal party in interest (USPPI) / exporter",ctl:"U.S. principal party in interest (USPPI) / exporter",imp:"Seller / foreign shipper"},f:[
+ {s:{exp:"U.S. principal party in interest (USPPI) / exporter",imp:"Seller / foreign shipper"},f:[
   ["shp_co","Company",,1],["shp_contact","Contact"],["shp_addr","Address","area",1],["shp_phone","Phone"],["shp_email","Email"],
-  ["shp_tax",{exp:"USPPI EIN (IRS employer ID)",ctl:"USPPI EIN (IRS employer ID)",imp:"Seller tax ID / MID (optional)"},"mono",E,E],
+  ["shp_tax",{exp:"USPPI EIN (IRS employer ID)",imp:"Manufacturer ID (MID) / seller tax ID"},"mono",E,E],
   ["state_origin","U.S. state of origin",sel("|"+STATES.join("|")),E,E],
   ["shp_country","Country of export","country",I,I]]},
- {s:{exp:"Ultimate consignee",ctl:"Ultimate consignee",imp:"Buyer / ship-to in the U.S."},f:[
+ {s:{exp:"Ultimate consignee",imp:"Buyer / ship-to in the U.S."},f:[
   ["con_co","Company",,1],["con_contact","Contact"],["con_addr","Address","area",1],["con_phone","Phone"],["con_email","Email"],["con_tax","Tax ID"],
   ["con_type","Ultimate consignee type",sel("|Direct consumer|Government entity|Reseller|Other / unknown"),E,E],
   ["dest","Country of ultimate destination","country",E,E]]},
  {s:"Intermediate consignee",m:E,o:1,f:[["int_co","Company (if any)"],["int_addr","Address","area"]]},
  {s:"Importer of record",m:I,f:[["ior_same","Same as buyer / ship-to","check"],["ior_co","Importer of record",,"ior","ior"],["ior_no","IOR number (EIN or CBP-assigned)","mono",I,I],["ior_addr","Address","area","ior"],["broker","Customs broker"],["bond","Customs bond",sel("|Continuous bond|Single transaction bond"),I,I]]},
- {s:"Terms",f:[["inco","Incoterms® 2020",sel("|EXW|FCA|CPT|CIP|DAP|DPU|DDP|FAS|FOB|CFR|CIF"),1],["inco_place","Named place",,1],["cur","Currency",sel("USD|CAD|MXN|EUR|KRW|JPY|GBP"),1],["inv_no","Invoice number","mono",1],["po","PO / reference","mono"],["related","Buyer and seller related?",sel("|No|Yes"),1],["freight","Freight","number"],["insur","Insurance","number"],["other_chg","Other charges","number"]]},
+ {s:"Terms",f:[["inco","Incoterms® 2020",sel("|EXW|FCA|CPT|CIP|DAP|DPU|DDP|FAS|FOB|CFR|CIF"),1],["inco_place","Named place",,1],["cur","Currency",sel("USD|CAD|MXN|EUR|KRW|JPY|GBP"),1],["inv_no","Invoice number","mono",1],["po","PO / reference","mono"],["related","Buyer and seller related?",sel("|No|Yes"),1],["exp_type","Export type",sel("|Sale|Temporary export, to be returned|Sent abroad for repair or alteration|Return to foreign supplier|Samples / no commercial value|Gift or donation"),E,E],["lc","Paid by letter of credit?",sel("No|Yes"),E],["freight","Freight","number"],["insur","Insurance","number"],["other_chg","Other charges","number"]]},
  {s:"Transportation",f:[["tmode","Method of transportation",sel("|Truck|Air|Ocean (containerized)|Ocean (non-containerized)|Rail|Courier|Mail"),1],["carrier","Carrier",,1],["scac","SCAC / carrier code","mono"],["pro","PRO / tracking / AWB","mono"],["bol_no","Bill of lading no.","mono"],
-  ["port",{exp:"Port of export",ctl:"Port of export",imp:"Port of entry"},,1],["routed","Routed export transaction?",sel("|No|Yes"),E,E],["fwd_co","Forwarding agent / authorized agent",,E],["fwd_ein","Agent EIN","mono",E],["hazmat","Hazardous materials?",sel("No|Yes"),1]]},
+  ["port",{exp:"Port of export",imp:"Port of entry"},,1],["routed","Routed export transaction?",sel("|No|Yes"),E,E],["fwd_co","Forwarding agent / authorized agent",,E],["fwd_ein","Agent EIN","mono",E],["hazmat","Hazardous materials?",sel("No|Yes"),1],["fterms","Freight terms",sel("|Prepaid|Collect|Third party"),1],["billto","Bill freight to (third party)","area"],["seal","Trailer / container / seal no.","mono"],["instr","Special instructions","area"]]},
  {s:"Electronic Export Information (EEI / AES)",m:E,f:[["eei_filer","Who files the EEI?",sel("|Forwarding agent files for the USPPI|USPPI files|Not required (exemption)"),E,E],
   ["eei_ex","Exemption",sel("|NOEEI 15 CFR 30.37(a) — value $2,500 or less per Schedule B, no license|NOEEI 15 CFR 30.36 — shipment to Canada, no license or ITAR|Other exemption (enter below)"),"eex","eex"],["eei_other","Other exemption citation","mono","eex"],["itn","ITN (AES confirmation)","mono","itn"]]},
- {s:"ITAR (U.S. Department of State)",m:["ctl"],f:[["ddtc","DDTC registration code","mono",["ctl"],"itarreq"],["itar_auth","License number or exemption citation","mono",["ctl"],"itarreq"],["itar_elig","Eligible party certification made","check"],["itar_note","Notes for the forwarder","area"]]},
+ {s:"ITAR (U.S. Department of State)",m:E,cond:"itarreq",t:{all:"Shown because a line has a USML category"},f:[["ddtc","DDTC registration code","mono",E,"itarreq"],["itar_auth","License number or exemption citation","mono",E,"itarreq"],["itar_elig","Eligible party certification made","check"],["itar_note","Notes for the forwarder","area"]]},
  {s:"Entry type",m:I,f:[["ekind","Entry type",sel("consumption|tib|usret|forret|repair"),I,I],
   ["tib_sub","TIB subheading",sel("|"+Object.keys(TIB).join("|")),"tib","tib"],["est_duty","Estimated duties and fees if entered for consumption (USD)","number","tib","tib"],["tib_use","Statement of intended use","area","tib","tib"],
   ["exp_date","Date exported from the U.S.","date","ret","ret"],["exp_ref","U.S. export reference (ITN, invoice or BOL)","mono","ret","ret"],
@@ -307,23 +325,23 @@ const FIELDS=[
  {s:"Certification",f:[["sig_name","Authorized signer",,1],["sig_title","Title"],["notes","Internal notes (not printed)","area"]]}];
 const EK={consumption:"Consumption entry",tib:"Temporary importation under bond (TIB)",usret:"U.S. goods returned (9801.00.10)",forret:"Foreign goods returned (9801.00.20)",repair:"U.S. goods returned after repair (9802.00.40 / 9802.00.50)"};
 
-const blankItem=()=>({part:"",desc:"",hts:"",coo:"",qty:"",uom:"EA",unit:"",kg:"",pkgs:"",df:"D",eccn:"",lic:"",lic_no:"",usml:"",sme:"",fta:"No",crit:"",pga:"",src:""});
+const blankItem=()=>({part:"",desc:"",hts:"",coo:"",qty:"",uom:"EA",unit:"",kg:"",pkgs:"",ptype:"Skid",nmfc:"",mid:"",df:"D",eccn:"",lic:"",lic_no:"",usml:"",sme:"",fta:"No",crit:"",pga:"",src:""});
 const blank=()=>{const o={mode:"exp",ior_same:true,cur:"USD",hazmat:"No",ekind:"consumption",prod_mode:"Same as exporter",itar_elig:false,items:[blankItem()],_example:false};FIELDS.forEach(s=>s.f.forEach(f=>{if(!(f[0] in o))o[f[0]]=""}));return o};
 
 /* ---------- examples ---------- */
 const EX={
- exp:["U.S. export (EAR99) to Korea, KORUS claim",()=>({mode:"exp",req_name:"Dana Brooks",req_dept:"Sales",req_email:"d.brooks@example-pack.com",req_date:"2026-11-23",ship_date:"2026-11-30",
+ exp:["U.S. export: EAR99 packaging to Korea, KORUS claim",()=>({mode:"exp",exp_type:"Sale",req_name:"Dana Brooks",req_dept:"Sales",req_email:"d.brooks@example-pack.com",req_date:"2026-11-23",ship_date:"2026-11-30",
   shp_co:"Example Packaging Corp.",shp_contact:"Export Desk",shp_addr:"800 Example Rd\nColumbus, OH 43215\nUnited States",shp_phone:"614-555-0130",shp_email:"export@example-pack.com",shp_tax:"31-1234567",state_origin:"OH",
   con_co:"Example Foods Co., Ltd.",con_contact:"Import Team",con_addr:"12 Example-ro, Gangnam-gu\nSeoul 06000\nKorea",con_phone:"+82 2 555 0100",con_email:"import@example-foods.kr",con_tax:"123-45-67890",con_type:"Direct consumer",dest:"KR",
-  inco:"FCA",inco_place:"Columbus, OH",cur:"USD",inv_no:"EPC-2026-1123",po:"EF-2201",related:"No",tmode:"Ocean (containerized)",carrier:"Example Ocean Lines",scac:"EXOL",bol_no:"EXOL261123",port:"Savannah, GA",routed:"No",fwd_co:"Example Forwarding Inc.",fwd_ein:"58-7654321",hazmat:"No",
+  inco:"FCA",inco_place:"Columbus, OH",cur:"USD",inv_no:"EPC-2026-1123",po:"EF-2201",related:"No",fterms:"Prepaid",tmode:"Ocean (containerized)",carrier:"Example Ocean Lines",scac:"EXOL",bol_no:"EXOL261123",port:"Savannah, GA",routed:"No",fwd_co:"Example Forwarding Inc.",fwd_ein:"58-7654321",hazmat:"No",
   eei_filer:"Forwarding agent files for the USPPI",itn:"",sig_name:"Dana Brooks",sig_title:"Export Sales Manager",
   cert_role:"Exporter",cert_name:"Dana Brooks",cert_title:"Export Sales Manager",cert_phone:"614-555-0130",cert_email:"d.brooks@example-pack.com",prod_mode:"Same as exporter",cert_date:"2026-11-23",
   items:[{part:"SUP-12OZ",desc:"Printed polyethylene stand-up pouches, 12 oz",hts:"3923.21.0000",coo:"US",qty:"60000",uom:"PCS",unit:"0.10",kg:"480",pkgs:"3",df:"D",eccn:"EAR99",lic:"NLR",fta:"Yes",crit:"Change in tariff classification (Annex 4-A)"},
          {part:"CAP-33",desc:"Plastic spout caps, 33 mm",hts:"3923.50.0000",coo:"US",qty:"60000",uom:"PCS",unit:"0.03",kg:"180",pkgs:"1",df:"D",eccn:"EAR99",lic:"NLR",fta:"Yes",crit:"Change in tariff classification (Annex 4-A)"}]})],
- ctl:["U.S. export control (EAR + ITAR) to Canada",()=>({mode:"ctl",req_name:"Jordan Reyes",req_dept:"Engineering",req_email:"j.reyes@example-optics.com",req_date:"2026-11-23",ship_date:"2026-11-26",
+ ctl:["U.S. export: EAR and ITAR items to Canada",()=>({mode:"exp",exp_type:"Sale",req_name:"Jordan Reyes",req_dept:"Engineering",req_email:"j.reyes@example-optics.com",req_date:"2026-11-23",ship_date:"2026-11-26",
   shp_co:"Example Optics LLC",shp_contact:"Export Compliance",shp_addr:"500 Example Ave\nBuffalo, NY 14203\nUnited States",shp_phone:"716-555-0140",shp_email:"export@example-optics.com",shp_tax:"16-7654321",state_origin:"NY",
   con_co:"Example Imaging Systems Inc.",con_contact:"Receiving",con_addr:"300 Example Pkwy\nWaterloo, ON N2L 0A1\nCanada",con_phone:"519-555-0170",con_email:"receiving@example-imaging.ca",con_tax:"987654321RM0001",con_type:"Reseller",dest:"CA",
-  inco:"DAP",inco_place:"Waterloo, ON",cur:"USD",inv_no:"EOL-2026-1123",po:"EIS-88120",related:"No",tmode:"Courier",carrier:"Example Courier",pro:"1Z EX4 2026 1123",port:"Buffalo, NY",routed:"No",hazmat:"No",
+  inco:"DAP",inco_place:"Waterloo, ON",cur:"USD",inv_no:"EOL-2026-1123",po:"EIS-88120",related:"No",fterms:"Prepaid",tmode:"Courier",carrier:"Example Courier",pro:"1Z EX4 2026 1123",port:"Buffalo, NY",routed:"No",hazmat:"No",
   eei_filer:"USPPI files",ddtc:"",itar_auth:"",itar_elig:false,sig_name:"Jordan Reyes",sig_title:"Export Compliance Lead",
   items:[{part:"BOSON-640-60HZ",desc:"Teledyne FLIR Boson 640 uncooled LWIR thermal camera core, 60 Hz (example)",hts:"",coo:"US",qty:"2",uom:"EA",unit:"4200",kg:"0.2",pkgs:"1",df:"D",eccn:"6A003.b.4.b",lic:"",fta:"No"},
          {part:"BOSON-640-9HZ",desc:"Teledyne FLIR Boson 640 uncooled LWIR thermal camera core, 9 Hz (example)",hts:"",coo:"US",qty:"4",uom:"EA",unit:"2900",kg:"0.4",pkgs:"1",df:"D",eccn:"6A993",lic:"",fta:"No"},
@@ -332,7 +350,7 @@ const EX={
   shp_co:"Example Steel Processing Inc.",shp_contact:"Shipping",shp_addr:"100 Example Rd\nHamilton, ON L8N 0A1\nCanada",shp_phone:"905-555-0150",shp_email:"shipping@example-steelproc.ca",shp_country:"CA",
   con_co:"Example Stamping LLC",con_contact:"Receiving",con_addr:"2500 Example Ave\nDetroit, MI 48201\nUnited States",con_phone:"313-555-0190",con_email:"receiving@example-stamping.com",
   ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",bond:"Continuous bond",
-  inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"ESP-2026-1123",po:"ES-55821",related:"No",tmode:"Truck",carrier:"Example Freight Lines",scac:"EXFL",pro:"PRO 7781 1123",bol_no:"BOL-1123-11",port:"Detroit, MI (3801)",hazmat:"No",
+  inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"ESP-2026-1123",po:"ES-55821",related:"No",fterms:"Prepaid",tmode:"Truck",carrier:"Example Freight Lines",scac:"EXFL",pro:"PRO 7781 1123",bol_no:"BOL-1123-11",port:"Detroit, MI (3801)",hazmat:"No",
   sig_name:"Pat Morgan",sig_title:"Sales Manager",cert_role:"Producer",cert_name:"Pat Morgan",cert_title:"Sales Manager",cert_phone:"905-555-0150",cert_email:"p.morgan@example-steelproc.ca",prod_mode:"Same as exporter",cert_date:"2026-11-23",
   items:[{part:"GI-0.8x1250",desc:"Hot-dip galvanized nonalloy steel coil, 0.8 mm × 1250 mm, commercial quality",hts:"7210.49.0091",coo:"CA",qty:"21500",uom:"KG",unit:"1.15",kg:"21500",pkgs:"2",fta:"Yes",crit:"B",pga:"steel",src:"Supplier invoice ESP-2026-1123"},
          {part:"LDR-SENSOR",desc:"Laser distance sensor, Class 2 laser (example)",hts:"",coo:"CA",qty:"4",uom:"EA",unit:"380",kg:"2",pkgs:"1",fta:"No",crit:"",pga:"radiation",src:"Supplier invoice ESP-2026-1123"}]})],
@@ -340,7 +358,7 @@ const EX={
   shp_co:"Example Hidráulica S.A. de C.V.",shp_contact:"Servicio",shp_addr:"Av. Ejemplo 120\nMonterrey, NL 64000\nMexico",shp_phone:"+52 81 5555 0100",shp_country:"MX",
   con_co:"Example Stamping LLC",con_contact:"Maintenance",con_addr:"2500 Example Ave\nDetroit, MI 48201\nUnited States",con_phone:"313-555-0190",
   ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",bond:"Continuous bond",
-  inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"REP-2026-0412",po:"MRO-60117",related:"No",tmode:"Truck",carrier:"Example Freight Lines",port:"Laredo, TX (2304)",hazmat:"No",
+  inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"REP-2026-0412",po:"MRO-60117",related:"No",fterms:"Prepaid",tmode:"Truck",carrier:"Example Freight Lines",port:"Laredo, TX (2304)",hazmat:"No",
   exp_date:"2026-10-20",exp_ref:"Export invoice MRO-60117, BOL-1020-03",rep_co:"Example Hidráulica S.A. de C.V.",rep_addr:"Av. Ejemplo 120\nMonterrey, NL 64000\nMexico",warranty:"No",rep_desc:"Replaced seals and bearings, re-machined pump housing, pressure-tested",rep_cost:"1850",rep_after:"6200",
   sig_name:"Sam Lee",sig_title:"Maintenance Supervisor",
   items:[{part:"HYD-PMP-220",desc:"Hydraulic gear pump, U.S.-made, returned after repair",hts:"",coo:"US",qty:"1",uom:"EA",unit:"4350",kg:"38",pkgs:"1",fta:"No",src:"Original purchase invoice"}]})],
@@ -348,12 +366,13 @@ const EX={
   req_name:"Chris Allen",req_dept:"R&D",req_date:"2026-11-23",ship_date:"2026-12-02",
   shp_co:"Example Antriebe GmbH",shp_addr:"Beispielstraße 5\n70173 Stuttgart\nGermany",shp_country:"DE",
   con_co:"Example Stamping LLC",con_addr:"2500 Example Ave\nDetroit, MI 48201\nUnited States",ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",bond:"Single transaction bond",
-  inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"PRO-2026-77",related:"No",tmode:"Air",carrier:"Example Air Cargo",pro:"AWB 123-45678901",port:"Detroit, MI (3807)",hazmat:"No",sig_name:"Chris Allen",sig_title:"Test Engineer",
+  inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"PRO-2026-77",related:"No",fterms:"Prepaid",tmode:"Air",carrier:"Example Air Cargo",pro:"AWB 123-45678901",port:"Detroit, MI (3807)",hazmat:"No",sig_name:"Chris Allen",sig_title:"Test Engineer",
   items:[{part:"GBX-PROTO-3",desc:"Prototype industrial gearbox for testing, not for sale",hts:"",coo:"DE",qty:"2",uom:"EA",unit:"9800",kg:"140",pkgs:"2",fta:"No",src:"Pro forma invoice PRO-2026-77"}]})]};
 
 /* ---------- state ---------- */
 let S;try{const r=localStorage.getItem(KEY);S=r?JSON.parse(r):null}catch(e){}
-if(!S){S=Object.assign(blank(),EX.exp[1]());S._example=true}
+if(!S){S=Object.assign(blank(),EX.imp[1]());S._example=true}
+if(S.mode==="ctl")S.mode="exp";
 S=Object.assign(blank(),S);if(!Array.isArray(S.items)||!S.items.length)S.items=[blankItem()];
 S.items=S.items.map(i=>Object.assign(blankItem(),i));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -361,7 +380,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const isExp=()=>S.mode!=="imp";
 const partner=()=>isExp()?S.dest:S.shp_country;
 const ftaOn=()=>!!FTA[partner()]&&S.items.some(i=>i.fta==="Yes");
-const usesITAR=()=>S.mode==="ctl"&&S.items.some(i=>(i.usml||"").trim());
+const usesITAR=()=>S.mode==="exp"&&S.items.some(i=>(i.usml||"").trim());
 function cond(c){
   if(c===1||c===undefined)return true;
   if(Array.isArray(c))return c.includes(S.mode);
@@ -411,10 +430,11 @@ function itemCols(){
   const m=S.mode;
   const c=[["part","Part no.","text","mono",100],["desc","Description","text","",220],
     ["hts",isExp()?"Schedule B / HTS":"HTSUS (10-digit)","text","mono",120],["coo","Origin","text","mono",56],
-    ["qty","Qty","number","",64],["uom","UOM","sel:EA,PCS,KG,LB,M,SET,PR,DOZ,L","",70],["unit","Unit value","number","",90],["_tot"],["kg","Net kg","number","",70],["pkgs","Pkgs","number","",56]];
-  if(isExp())c.push(["df","D/F","sel:D,F","",56],["eccn","ECCN","text","mono",100],["lic","License / exception","sel:,NLR,LVS,GBS,TMP,RPL,STA,ENC,TSU,BAG,AVS,License required"+(m==="ctl"?",ITAR":""),"",120],["lic_no","License no.","text","mono",110]);
-  if(m==="ctl")c.push(["usml","USML category","text","mono",90],["sme","SME?","sel:,No,Yes","",62]);
-  if(m==="imp")c.push(["pga","Other agency (PGA)","sel:,"+Object.keys(PGA).join(","),"",150],["src","Value source","text","",130]);
+    ["qty","Qty","number","",64],["uom","UOM","sel:EA,PCS,KG,LB,M,SET,PR,DOZ,L","",70],["unit","Unit value","number","",90],["_tot"],["kg","Net kg","number","",70],["pkgs","Pkgs","number","",56],["ptype","Pkg type","sel:Skid,Crate,Box,Carton,Coil,Bundle,Drum,Envelope","",90],["nmfc","NMFC class","text","mono",70]];
+  if(isExp())c.push(["df","D/F","sel:D,F","",56],["eccn","ECCN","text","mono",100],["lic","License / exception","sel:,NLR,LVS,GBS,TMP,RPL,STA,ENC,TSU,BAG,AVS,License required,ITAR","",120],["lic_no","License no.","text","mono",110]);
+  if(isExp())c.push(["usml","USML (ITAR)","text","mono",90],["sme","SME?","sel:,No,Yes","",62]);
+  if(m==="imp")c.push(["mid","Manufacturer ID (MID)","text","mono",130],["pga","Other agency (PGA)","sel:,"+Object.keys(PGA).join(","),"",150],["src","Value source","text","",130]);
+  if(isExp())c.push(["pga","Product type (export certificates)","sel:,"+Object.keys(PGA).join(","),"",150]);
   c.push(["fta","FTA claim","sel:No,Yes","",70],["crit",isExp()?"Origin rule / criterion":"Origin criterion","text","",120]);
   return c;
 }
@@ -467,13 +487,12 @@ function checks(){
     if(isExp()){
       const e=(it.eccn||"").trim(),u=(it.usml||"").trim();
       if(e&&u)Er(`Line ${n}: has both an ECCN and a USML category. An item is subject to the EAR or the ITAR, not both.`);
-      if(!e&&!u)Er(`Line ${n}: enter the ECCN or EAR99${S.mode==="ctl"?", or the USML category":""}.`);
+      if(!e&&!u)Er(`Line ${n}: enter the ECCN or EAR99, or the USML category for ITAR items.`);
       if(e&&!/^EAR99$/i.test(e)&&!it.lic)Er(`Line ${n}: ECCN ${e} is on the Commerce Control List. Enter NLR, the license exception, or License required after checking the Commerce Country Chart for ${cname(S.dest)||"the destination"}.`);
       if(e&&!/^EAR99$/i.test(e)&&it.lic==="NLR")W(`Line ${n}: NLR for ${e} is only correct if the Commerce Country Chart shows no license requirement for ${cname(S.dest)||"the destination"} and no end-use or end-user rule applies.`);
       if(it.lic==="License required"&&!it.lic_no.trim())Er(`Line ${n}: enter the BIS license number.`);
       if(it.lic&&!["NLR","License required","ITAR",""].includes(it.lic))W(`Line ${n}: license exception ${it.lic}. Confirm every condition in 15 CFR Part 740 and keep the record.`);
-      if(u&&S.mode==="exp")Er(`Line ${n}: USML item. Switch to “U.S. export control” mode for ITAR shipments.`);
-      if(u&&S.mode==="ctl"&&it.sme==="")W(`Line ${n}: mark whether the USML item is significant military equipment (SME).`);
+      if(u&&it.sme==="")W(`Line ${n}: mark whether the USML item is significant military equipment (SME).`);
     } else {
       const k=pgaHint(it.hts);
       if(!it.pga&&k)W(`Line ${n}: HTS ${it.hts} is often regulated by ${PGA[k].a} (${PGA[k].l.toLowerCase()}). Choose it under “Other agency” if it applies, or confirm with your broker.`);
@@ -492,10 +511,12 @@ function checks(){
     if(st.req&&/^Not required/.test(S.eei_filer))Er("EEI is required: "+st.why.join("; ")+".");
     if(st.req&&!/^Not required/.test(S.eei_filer)&&!S.itn.trim())W("EEI required ("+st.why.join("; ")+"). Get the ITN before the goods leave and show it on the bill of lading or air waybill.");
     if(!st.req&&!S.eei_filer)W(`EEI may not be required (${st.cite}). Choose “Not required (exemption)” and the citation, or file anyway.`);
+    if(/Temporary|repair/.test(S.exp_type))W("Goods leaving temporarily or for repair: register them on CBP Form 4455 before export so they can return without duty.");
+    if(/^(CIF|CIP)$/.test(S.inco))W(`${S.inco}: the seller insures the goods. Include the insurance certificate.`);
     if(S.routed==="Yes")W("Routed export: the foreign principal party authorizes the forwarder to file. The USPPI still provides the classification, license and value data.");
     if(dcsNeeded())W("Items on the Commerce Control List: the commercial invoice will carry the destination control statement (15 CFR 758.6).");
     W("Screen the consignee, intermediate consignee and end user against the Consolidated Screening List before export.");
-    if(S.mode==="ctl"&&usesITAR()){
+    if(usesITAR()){
       if(!S.itar_elig)W("ITAR: confirm the eligible party certification for the EEI (15 CFR 30.6(b)(16)).");
       W("ITAR: the invoice will carry the 22 CFR 123.9(b) statement with the destination, end user and license or exemption.");
     }
@@ -565,7 +586,7 @@ function docCI(){
 }
 
 function docSLI(){
-  const st=eeiStatus(),ctlm=S.mode==="ctl";
+  const st=eeiStatus(),ctlm=true;
   const rows=S.items.map((it,i)=>`<tr><td class="r">${i+1}</td><td class="c">${esc(it.df)}</td><td class="m">${esc(it.hts)}</td><td>${esc(it.desc)}</td><td class="r">${fmt(num(it.qty),0)} ${esc(it.uom)}</td><td class="r">${fmt(num(it.kg),1)}</td><td class="r">${fmt(num(it.qty)*num(it.unit))}</td><td class="m">${esc(it.eccn||"")}${it.usml?"USML "+esc(it.usml):""}</td><td class="m">${esc(it.lic==="License required"?"License":it.lic)}${it.lic_no?"<br>"+esc(it.lic_no):""}</td></tr>`).join("");
   return `${head("Shipper's Letter of Instruction","Instructions from the USPPI to the forwarding agent · EEI data, 15 CFR 30.6",[["Invoice no.",S.inv_no],["Date of export",S.ship_date],["Reference",S.po]])}
    <div class="boxes">
@@ -700,14 +721,113 @@ function docPGA(){
    ${sig(S.sig_name,S.sig_title,S.req_date)}`;
 }
 
+function docREQ(){
+  const ex=isExp(),t=totals(),iss=checks(),errs=iss.filter(x=>x[0]==="err").length;
+  return `${head("Shipping Request",ex?"U.S. export":"U.S. import",[["Requested",S.req_date],[ex?"Ship date":"Arrival",S.ship_date],["Invoice / ref.",S.inv_no||S.po]])}
+   <div class="boxes">
+     ${box("Requested by",pl(S.req_name,S.req_dept,S.req_email))}
+     ${box(ex?"Purpose":"Entry type",ex?S.exp_type:EK[S.ekind])}
+     ${box(ex?"USPPI / exporter":"Seller / foreign shipper",shipper())}
+     ${box(ex?"Ultimate consignee":"Buyer / ship to",consignee())}
+     ${ex?box("Forwarding agent",pl(S.fwd_co,S.fwd_ein&&("EIN: "+S.fwd_ein))):box("Importer of record",ior())}
+     ${box("Transport",pl([S.tmode,S.carrier].filter(Boolean).join(" · "),S.port,S.fterms&&("Freight: "+S.fterms)))}
+   </div>
+   <table class="doc"><thead><tr><th class="r">#</th><th>Part no.</th><th>Description</th><th>${ex?"Schedule B / HTS":"HTSUS"}</th><th>Origin</th><th>${ex?"ECCN / USML":"Other agency"}</th><th class="r">Qty</th><th class="r">Value (${esc(S.cur)})</th><th>Value source</th></tr></thead>
+   <tbody>${S.items.map((it,i)=>`<tr><td class="r">${i+1}</td><td class="m">${esc(it.part)}</td><td>${esc(it.desc)}</td><td class="m">${esc(it.hts)}</td><td class="m">${esc((it.coo||"").toUpperCase())}</td><td class="m">${ex?esc(it.eccn||(it.usml?"USML "+it.usml:"")):esc(it.pga?PGA[it.pga].a:"")}</td><td class="r">${fmt(num(it.qty),0)} ${esc(it.uom)}</td><td class="r">${fmt(num(it.qty)*num(it.unit))}</td><td>${esc(it.src)}</td></tr>`).join("")}</tbody>
+   <tfoot><tr><td colspan="7">Total</td><td class="r">${fmt(t.val)}</td><td></td></tr></tfoot></table>
+   <div class="decl"><p style="margin:0"><b>Compliance check at time of printing:</b> ${errs?errs+" item"+(errs>1?"s":"")+" to fix":"no missing items"}; ${iss.length-errs} to review. ${S.notes?"<br><b>Notes:</b> "+esc(S.notes):""}</p></div>
+   <div class="sig"><div><span>${esc(S.req_name)}</span>Requested by</div><div><span></span>Trade compliance review</div><div><span></span>Logistics / shipping</div></div>`;
+}
+function docBOL(){
+  const ex=isExp(),t=totals(),st=ex?eeiStatus():null;
+  const hm=S.hazmat==="Yes";
+  const rows=S.items.map(it=>`<tr><td class="r">${esc(it.pkgs)}</td><td>${esc(it.ptype)}</td><td class="c">${hm?"X":""}</td><td>${esc(it.desc)}${it.part?` <span class="m">(${esc(it.part)})</span>`:""}</td><td class="m">${esc(it.nmfc)}</td><td class="r">${fmt(num(it.kg)*KG_LB,1)}</td><td class="r">${fmt(num(it.kg),1)}</td></tr>`).join("");
+  const eei=ex?(st.req?`AES ITN: ${S.itn||"__________"}`:((S.eei_ex||st.cite).split(" — ")[0])):"";
+  return `${head("Bill of Lading","Straight bill of lading · not negotiable",[["BOL no.",S.bol_no],["Date",S.ship_date],["Carrier",S.carrier],["SCAC",S.scac],["PRO no.",S.pro]])}
+   <div class="boxes">
+     ${box("Ship from",pl(S.shp_co,S.shp_addr,S.shp_contact&&("Attn: "+S.shp_contact),S.shp_phone&&("Tel: "+S.shp_phone)))}
+     ${box("Ship to",pl(S.con_co,S.con_addr,S.con_contact&&("Attn: "+S.con_contact),S.con_phone&&("Tel: "+S.con_phone)))}
+     ${box("Third party freight charges bill to",S.fterms==="Third party"?S.billto:"")}
+     ${box("Special instructions",S.instr)}
+   </div>
+   <div class="boxes four">
+     ${box("Freight terms",S.fterms)}${box("Mode",S.tmode)}${box("Trailer / container / seal",S.seal)}${box("Customer order / PO",S.po)}
+     ${box("Commercial invoice",S.inv_no)}${box(ex?"Forwarding agent":"Customs broker",ex?S.fwd_co:S.broker)}${box(ex?"Port of export":"Port of entry",S.port)}${box(ex?"Country of destination":"Country of export",cname(ex?S.dest:S.shp_country))}
+   </div>
+   <table class="doc"><thead><tr><th class="r">Pkgs</th><th>Type</th><th class="c">HM</th><th>Commodity description</th><th>NMFC class</th><th class="r">Weight lb</th><th class="r">Weight kg</th></tr></thead>
+   <tbody>${rows}</tbody><tfoot><tr><td class="r">${t.pk}</td><td colspan="4">Total net weight</td><td class="r">${fmt(t.kg*KG_LB,1)}</td><td class="r">${fmt(t.kg,1)}</td></tr></tfoot></table>
+   <div class="decl">
+     ${ex?`<p><b>${esc(eei)}</b> — the EEI filing citation or exemption legend must appear on the bill of lading or air waybill (15 CFR 30.7).</p>`:""}
+     ${hm?`<p><b>Hazardous materials are marked “X”.</b> Shipping papers and emergency response information under 49 CFR Part 172 (and IATA or IMDG rules for air or ocean) must accompany this shipment.</p>`:`<p>No hazardous materials declared on this shipment.</p>`}
+     <p style="margin:0">Received, subject to the carrier's tariff and terms in effect on the date of issue, the goods described above in apparent good order, except as noted. This shipment crosses an international border; the commercial invoice ${S.inv_no?"no. "+esc(S.inv_no)+" ":""}travels with the freight.</p>
+   </div>
+   <div class="sig"><div><span>${esc(S.sig_name)}</span>Shipper signature</div><div><span></span>Carrier / driver signature</div><div><span></span>Pickup date</div></div>
+   <div class="sig"><div><span></span>Consignee received by</div><div><span></span>Condition / exceptions</div><div><span></span>Delivery date</div></div>`;
+}
+function docCHK(){
+  const ex=isExp(),rows=[];
+  const add=(grp,doc,when,who,rule,need=true)=>{if(need)rows.push([grp,doc,when,who,rule])};
+  if(!ex){
+    const tm=S.tmode||"";
+    add("Entry","Entry / release: CBP Form 3461 or electronic equivalent (CBP Form 7533 may be used for goods from Canada or Mexico)","At or before arrival","Broker","19 CFR 142.3(a)(1)");
+    add("Entry","Evidence of right to make entry: bill of lading, air waybill or carrier's certificate","At entry","Carrier / importer","19 CFR 141.11");
+    add("Entry","Commercial invoice","At entry","Seller","19 CFR 142.3(a)(3); 19 CFR 141.86");
+    add("Entry","Packing list","At entry","Seller","19 CFR 142.3(a)(4)");
+    add("Entry","Buyer / consignee name, address and ID number; manufacturer ID (MID) per line","At entry","Importer","19 CFR 142.3(a)(6)");
+    add("Entry","Entry summary, CBP Form 7501, with duties","Within 10 working days after entry","Broker","19 CFR 142.12(b)");
+    add("Entry","Customs bond (CBP Form 301), continuous or single transaction","Before entry","Importer / surety","19 CFR Part 113");
+    add("Entry","Customs power of attorney to the broker; importer number (IRS EIN or CBP-assigned, CBP Form 5106)","Before entry","Importer","19 CFR Part 141, Subpart C");
+    add("Advance data","ACE eManifest by the truck carrier","30 minutes or 1 hour before arrival, depending on the carrier's system","Carrier","19 CFR 123.92",/Truck/.test(tm));
+    add("Advance data","Importer Security Filing (ISF, 10+2)","24 hours before loading on the vessel at the foreign port","Importer / agent","19 CFR 149.2",/Ocean/.test(tm));
+    add("Advance data","Advance air cargo data","Before departure / arrival, as the carrier's system requires","Carrier","19 CFR 122.48a",/Air|Courier/.test(tm));
+    add("Advance data","Advance rail cargo data","Before arrival","Carrier","19 CFR 123.91",/Rail/.test(tm));
+    if(S.ekind==="tib"){add("TIB","TIB entry with statement of intended use and declaration (see TIB statement)","At entry","Importer","19 CFR 10.31");add("TIB","Bond at double the estimated duties (110% for samples and professional equipment)","At entry","Importer","19 CFR 10.31(f)");add("TIB","Extension request, CBP Form 3173, if more time is needed (up to 3 years in total)","Before the bond period ends","Importer","19 CFR 10.37");add("TIB","Proof of export; CBP Form 3495 when goods are designated for examination","Within the bond period","Importer / exporter","19 CFR 10.38")}
+    if(S.ekind==="usret"){add("Goods returned","Foreign shipper's declaration and importer's declaration (see declarations)","At entry, if over US$2,500","Shipper / importer","19 CFR 10.1(a)");add("Goods returned","Proof of export: U.S. export invoice, bill of lading or air waybill; CBP Form 4455 if registered before export","On request","Importer","19 CFR 10.1(b); CBP Form 4455")}
+    if(S.ekind==="forret")add("Goods returned","Prior entry summary and proof of duty paid; export documents; lease or use agreement; supporting statement","At entry","Importer","HTSUS 9801.00.20");
+    if(S.ekind==="repair"){add("Repair","Repairer's declaration and owner's declaration (see declarations)","At entry","Repairer / importer","19 CFR 10.8(a)");add("Repair","Repair invoice showing the cost of repairs; proof of export (export invoice, BOL, CBP Form 4455 if used)","At entry / on request","Repairer / importer","19 CFR 10.8")}
+    if(ftaOn())add("FTA",`Certification of origin for ${FTA[partner()][1]} on file when the claim is made`,"Before claiming","Exporter, producer or importer",FTA[partner()][2]==="S"?"USMCA Art. 5.2; 19 CFR Part 182":FTA[partner()][1]);
+    if(S.related==="Yes")add("Value","Related-party pricing support (transfer pricing study or cost data showing the price is acceptable)","On request","Importer","19 CFR 152.103(l)");
+  } else {
+    const st=eeiStatus();
+    add("Core","Commercial invoice","Before shipping","USPPI","trade.gov Common Export Documents");
+    add("Core","Export packing list","Before shipping","USPPI","trade.gov Common Export Documents");
+    add("Core","Bill of lading or air waybill showing the ITN or exemption legend","At tender to the carrier","Carrier / forwarder","15 CFR 30.7");
+    add("Core","Shipper's letter of instruction to the forwarder","Before shipping","USPPI","15 CFR 30.3");
+    add("Core",st.req?"EEI filed in AES; ITN received":"EEI exemption recorded ("+st.cite+")",st.req?"Before export: vessel 24 h before loading; air 2 h before departure; truck 1 h before reaching the border; rail 2 h":"On the transport document","USPPI / forwarder",st.req?"15 CFR 30.2, 30.4":st.cite.replace("NOEEI ",""));
+    add("Core","Restricted party screening record for all parties (Consolidated Screening List)","Before export","USPPI","trade.gov Consolidated Screening List");
+    add("Licence","BIS export license, or record of the license exception used","Before export","USPPI","15 CFR Parts 740, 748",S.items.some(i=>i.lic&&!["NLR","","ITAR"].includes(i.lic)));
+    add("Licence","Destination control statement on the commercial invoice","With the shipment","USPPI","15 CFR 758.6",dcsNeeded());
+    add("Licence","DDTC license or exemption, ITAR destination control statement, State data in the EEI","Before export","USPPI","22 CFR 123.9, 123.22",usesITAR());
+    add("Origin",ftaOn()?`FTA certification of origin (${FTA[partner()][1]})`:"Certificate of origin (generic, often chamber-validated) if the buyer or the destination asks","Before shipping","Exporter / producer",ftaOn()?FTA[partner()][1]:"trade.gov Special Export Documents");
+    add("Commercial","Insurance certificate","Before shipping","Seller","Incoterms® "+S.inco,/^(CIF|CIP)$/.test(S.inco));
+    add("Commercial","Letter of credit documents exactly as the credit requires","Before presentation","Seller","Terms of the credit",S.lc==="Yes");
+    add("Safety","Dangerous goods declaration: 49 CFR shipping papers; IATA Shipper's Declaration for air; IMDG for ocean; Safety Data Sheet","Before tender","Shipper","49 CFR Part 172",S.hazmat==="Yes");
+    add("Temporary","CBP Form 4455 Certificate of Registration so the goods can come back without duty","Before export, at CBP","USPPI","CBP Form 4455; 19 CFR 10.8, 10.68",/Temporary|repair/.test(S.exp_type));
+    add("Temporary","ATA Carnet for trade shows, samples or professional equipment going to carnet countries","Before export","USPPI","trade.gov ATA Carnet",/Temporary|Samples/.test(S.exp_type));
+    add("Destination","Canada: Canada Customs Invoice or a commercial invoice with the same data; the Canadian broker files the import (B3 / CARM)","With the shipment","Exporter / Canadian importer","CBSA",S.dest==="CA");
+    add("Destination","Mexico: Mexican customs broker files the pedimento; buyer's RFC on the invoice","Before crossing","Mexican importer","SAT / ANAM",S.dest==="MX");
+    add("Destination","EU: buyer's EORI number; import declaration (SAD) by the EU importer","Before arrival","EU importer","EU Customs Code",["DE","FR","IT","NL","BE","ES","IE","SE","PL"].includes(S.dest));
+    add("Destination","Consular invoice or legalized documents if the destination requires them","Before shipping","Exporter","trade.gov Special Export Documents",["AE"].includes(S.dest));
+  }
+  const prod=[];S.items.forEach((it,i)=>{const k=it.pga||(ex?"":pgaHint(it.hts));if(!k)return;
+    if(ex){const g=XPGA[k];prod.push(`<tr><td class="r">${i+1}</td><td>${esc(it.desc)}</td><td><b>${esc(g[0])}</b><br>${esc(PGA[k].l)}</td><td>${esc(g[1])}</td><td class="c"><span class="tick"></span></td></tr>`)}
+    else{const g=PGA[k];prod.push(`<tr><td class="r">${i+1}</td><td>${esc(it.desc)}<br><span class="m">${esc(it.hts)}</span>${it.pga?"":"<br><i>Suggested from the HTS number</i>"}</td><td><b>${esc(g.a)}</b><br>${esc(g.l)}</td><td><ul class="cl">${g.d.map(d=>`<li>${esc(d)}</li>`).join("")}</ul><span class="m">${esc(g.c)}</span></td><td class="c"><span class="tick"></span></td></tr>`)}});
+  return `${head("Document Checklist",ex?"U.S. export":"U.S. import",[["Invoice no.",S.inv_no],[ex?"Destination":"Port of entry",ex?cname(S.dest):S.port],["Date",S.ship_date]])}
+   <table class="doc"><thead><tr><th>Area</th><th>Document or data</th><th>When</th><th>Who</th><th>Rule / source</th><th class="c">Done</th></tr></thead>
+   <tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="m">${esc(r[4])}</td><td class="c"><span class="tick"></span></td></tr>`).join("")}</tbody></table>
+   <div class="sec">${ex?"Product-specific export certificates":"Other government agencies (PGA) by line"}</div>
+   ${prod.length?`<table class="doc"><thead><tr><th class="r">Line</th><th>Goods</th><th>Agency</th><th>Documents and data</th><th class="c">Done</th></tr></thead><tbody>${prod.join("")}</tbody></table>`:`<p class="note">No line is marked as a regulated product${ex?"":" and no HTS number matched a common agency pattern"}. Many goods still have agency rules: confirm with your ${ex?"forwarder":"broker"}.</p>`}
+   <p class="note">This checklist covers common requirements for the details entered. It is not complete for every product or destination. ${ex?"Keep export records for five years (15 CFR 30.10; EAR Part 762).":"Agency data is usually sent electronically by the broker in ACE (PGA message set). Keep import records for five years (19 CFR Part 163)."}</p>`;
+}
+
 /* ---------- tabs and refresh ---------- */
 let cur="form";
 function docList(){
-  const d=[["ci","Commercial invoice",docCI]];
-  if(isExp())d.push(["sli","Shipper's letter of instruction",docSLI]);
+  const d=[["req","Shipping request",docREQ],["ci","Commercial invoice",docCI],["bol","Bill of lading",docBOL]];
+  if(isExp())d.push(["sli","SLI",docSLI]);
   if(ftaOn())d.push(["fta",isExp()&&S.dest==="IL"?"Israel invoice declaration":"FTA certification",docFTA]);
   if(!isExp()&&S.ekind!=="consumption")d.push(["entry",{tib:"TIB statement",usret:"Goods returned declarations",forret:"Foreign goods returned",repair:"Repair declarations"}[S.ekind],docEntry]);
-  if(!isExp())d.push(["pga","Other agency checklist",docPGA]);
+  d.push(["chk","Document checklist",docCHK]);
   return d;
 }
 function refresh(){
