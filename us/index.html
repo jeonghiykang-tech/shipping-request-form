@@ -351,10 +351,10 @@ const FIELDS=[
   ["con_type","Ultimate consignee type",sel("|Direct consumer|Government entity|Reseller|Other / unknown"),E,E],
   ["dest","Country of ultimate destination","country",E,E]]},
  {s:"Intermediate consignee",m:E,o:1,f:[["int_co","Company (if any)"],["int_addr","Address","area"]]},
- {s:"Importer of record",m:I,f:[["ior_same","Same as buyer / ship-to","check"],["ior_co","Importer of record",,"ior","ior"],["ior_no","IOR number (EIN or CBP-assigned)","mono",I,I],["ior_addr","Address","area","ior"],["broker","Customs broker"],["bond","Customs bond",sel("|Continuous bond|Single transaction bond"),I,I]]},
+ {s:"Importer of record",m:I,f:[["ior_same","Same as buyer / ship-to","check"],["ior_co","Importer of record",,"ior","ior"],["ior_no","IOR number (EIN or CBP-assigned)","mono",I,I],["ior_addr","Address","area","ior"],["bond","Customs bond",sel("|Continuous bond|Single transaction bond"),I,I]]},
  {s:"Terms",f:[["inco","Incoterms® 2020",sel("|EXW|FCA|CPT|CIP|DAP|DPU|DDP|FAS|FOB|CFR|CIF"),1],["inco_place","Named place",,1],["cur","Currency",sel("USD|CAD|MXN|EUR|KRW|JPY|GBP"),1],["inv_no","Invoice number","mono",1],["po","PO / reference","mono"],["related","Buyer and seller related?",sel("|No|Yes"),1],["exp_type","Export type",sel("|Sale|Temporary export, to be returned|Sent abroad for repair or alteration|Return to foreign supplier|Samples / no commercial value|Gift or donation"),E,E],["lc","Paid by letter of credit?",sel("No|Yes"),E],["freight","Freight","number"],["insur","Insurance","number"],["other_chg","Other charges","number"]]},
  {s:"Transportation",f:[["tmode","Method of transportation",sel("|Truck|Air|Ocean (containerized)|Ocean (non-containerized)|Rail|Courier|Mail"),1],["carrier","Carrier",,1],["scac","SCAC / carrier code","mono"],["pro","PRO / tracking / AWB","mono"],["bol_no","Bill of lading no.","mono"],
-  ["port",{exp:"Port of export",imp:"Port of entry"},,1],["routed","Routed export transaction?",sel("|No|Yes"),E,E],["fwd_co","Forwarding agent / authorized agent",,E],["fwd_ein","Agent EIN","mono",E],["hazmat","Hazardous materials?",sel("No|Yes"),1],["fterms","Freight terms",sel("|Prepaid|Collect|Third party"),1],["billto","Bill freight to (third party)","area"],["seal","Trailer / container / seal no.","mono"],["instr","Special instructions","area"]]},
+  ["port",{exp:"Port of export",imp:"Port of entry"},,1],["routed","Routed export transaction?",sel("|No|Yes"),E,E],["fwd_co","Forwarding agent / authorized agent",,E],["fwd_ein","Agent EIN","mono",E],["broker",{exp:"Customs broker at destination",imp:"Customs broker"}],["broker_contact","Broker contact"],["broker_phone","Broker phone",'tel'],["broker_email","Broker email",'email'],["hazmat","Hazardous materials?",sel("No|Yes"),1],["fterms","Freight terms",sel("|Prepaid|Collect|Third party"),1],["billto","Bill freight to (third party)","area"],["seal","Trailer / container / seal no.","mono"],["instr","Special instructions","area"]]},
  {s:"Electronic Export Information (EEI / AES)",m:E,f:[["eei_filer","Who files the EEI?",sel("|Forwarding agent files for the USPPI|USPPI files|Not required (exemption)"),E,E],
   ["eei_ex","Exemption",sel("|NOEEI 15 CFR 30.37(a) — value $2,500 or less per Schedule B, no license|NOEEI 15 CFR 30.36 — shipment to Canada, no license or ITAR|Other exemption (enter below)"),"eex","eex"],["eei_other","Other exemption citation","mono","eex"],["itn","ITN (AES confirmation)","mono","itn"]]},
  {s:"ITAR (U.S. Department of State)",m:E,cond:"itarreq",t:{all:"Shown because a line has a USML category"},f:[["ddtc","DDTC registration code","mono",E,"itarreq"],["itar_auth","License number or exemption citation","mono",E,"itarreq"],["itar_elig","Eligible party certification made","check"],["itar_note","Notes for the forwarder","area"]]},
@@ -373,7 +373,7 @@ const blank=()=>{const o={mode:"exp",ior_same:true,cur:"USD",hazmat:"No",ekind:"
 
 /* ---------- examples ---------- */
 const EX={
- exp:["U.S. export: EAR99 packaging to Korea, KORUS claim",()=>({mode:"exp",exp_type:"Sale",req_name:"Dana Brooks",req_dept:"Sales",req_email:"d.brooks@example-pack.com",req_date:"2026-11-23",ship_date:"2026-11-30",
+ exp:["U.S. export: EAR99 packaging to Korea, KORUS claim",()=>({mode:"exp",exp_type:"Sale",broker:"Example Customs Service Korea",broker_contact:"Import Desk",broker_phone:"+82 2 555 0188",broker_email:"imports@example-customs.kr",req_name:"Dana Brooks",req_dept:"Sales",req_email:"d.brooks@example-pack.com",req_date:"2026-11-23",ship_date:"2026-11-30",
   shp_co:"Example Packaging Corp.",shp_contact:"Export Desk",shp_addr:"800 Example Rd\nColumbus, OH 43215\nUnited States",shp_phone:"614-555-0130",shp_email:"export@example-pack.com",shp_tax:"31-1234567",state_origin:"OH",
   con_co:"Example Foods Co., Ltd.",con_contact:"Import Team",con_addr:"12 Example-ro, Gangnam-gu\nSeoul 06000\nKorea",con_phone:"+82 2 555 0100",con_email:"import@example-foods.kr",con_tax:"123-45-67890",con_type:"Direct consumer",dest:"KR",
   inco:"FCA",inco_place:"Columbus, OH",cur:"USD",inv_no:"EPC-2026-1123",po:"EF-2201",related:"No",fterms:"Prepaid",tmode:"Ocean (containerized)",carrier:"Example Ocean Lines",scac:"EXOL",bol_no:"EXOL261123",port:"Savannah, GA",routed:"No",fwd_co:"Example Forwarding Inc.",fwd_ein:"58-7654321",hazmat:"No",
@@ -381,7 +381,7 @@ const EX={
   cert_role:"Exporter",cert_name:"Dana Brooks",cert_title:"Export Sales Manager",cert_phone:"614-555-0130",cert_email:"d.brooks@example-pack.com",prod_mode:"Same as exporter",cert_date:"2026-11-23",
   items:[{part:"SUP-12OZ",desc:"Printed polyethylene stand-up pouches, 12 oz",hts:"3923.21.0000",coo:"US",qty:"60000",uom:"PCS",unit:"0.10",kg:"480",pkgs:"3",df:"D",eccn:"EAR99",lic:"NLR",fta:"Yes",crit:"Change in tariff classification (Annex 4-A)"},
          {part:"CAP-33",desc:"Plastic spout caps, 33 mm",hts:"3923.50.0000",coo:"US",qty:"60000",uom:"PCS",unit:"0.03",kg:"180",pkgs:"1",df:"D",eccn:"EAR99",lic:"NLR",fta:"Yes",crit:"Change in tariff classification (Annex 4-A)"}]})],
- ctl:["U.S. export: EAR and ITAR items to Canada",()=>({mode:"exp",exp_type:"Sale",req_name:"Jordan Reyes",req_dept:"Engineering",req_email:"j.reyes@example-optics.com",req_date:"2026-11-23",ship_date:"2026-11-26",
+ ctl:["U.S. export: EAR and ITAR items to Canada",()=>({mode:"exp",exp_type:"Sale",broker:"Example Customs Brokerage Canada",broker_contact:"Import Desk",broker_phone:"+1 905 555 0188",broker_email:"imports@example-brokerage.ca",req_name:"Jordan Reyes",req_dept:"Engineering",req_email:"j.reyes@example-optics.com",req_date:"2026-11-23",ship_date:"2026-11-26",
   shp_co:"Example Optics LLC",shp_contact:"Export Compliance",shp_addr:"500 Example Ave\nBuffalo, NY 14203\nUnited States",shp_phone:"716-555-0140",shp_email:"export@example-optics.com",shp_tax:"16-7654321",state_origin:"NY",
   con_co:"Example Imaging Systems Inc.",con_contact:"Receiving",con_addr:"300 Example Pkwy\nWaterloo, ON N2L 0A1\nCanada",con_phone:"519-555-0170",con_email:"receiving@example-imaging.ca",con_tax:"987654321RM0001",con_type:"Reseller",dest:"CA",
   inco:"DAP",inco_place:"Waterloo, ON",cur:"USD",inv_no:"EOL-2026-1123",po:"EIS-88120",related:"No",fterms:"Prepaid",tmode:"Courier",carrier:"Example Courier",pro:"1Z EX4 2026 1123",port:"Buffalo, NY",routed:"No",hazmat:"No",
@@ -392,7 +392,7 @@ const EX={
  imp:["U.S. import: Canadian steel and electronics, USMCA claim",()=>({mode:"imp",ekind:"consumption",req_name:"Chris Allen",req_dept:"Purchasing",req_email:"c.allen@example-stamping.com",req_date:"2026-11-23",ship_date:"2026-11-27",
   shp_co:"Example Steel Processing Inc.",shp_contact:"Shipping",shp_addr:"100 Example Rd\nHamilton, ON L8N 0A1\nCanada",shp_phone:"905-555-0150",shp_email:"shipping@example-steelproc.ca",shp_country:"CA",
   con_co:"Example Stamping LLC",con_contact:"Receiving",con_addr:"2500 Example Ave\nDetroit, MI 48201\nUnited States",con_phone:"313-555-0190",con_email:"receiving@example-stamping.com",
-  ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",bond:"Continuous bond",
+  ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",broker_contact:"Entry Desk",broker_phone:"313-555-0177",broker_email:"entries@example-brokers.com",bond:"Continuous bond",
   inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"ESP-2026-1123",po:"ES-55821",related:"No",fterms:"Prepaid",tmode:"Truck",carrier:"Example Freight Lines",scac:"EXFL",pro:"PRO 7781 1123",bol_no:"BOL-1123-11",port:"Detroit, MI (3801)",hazmat:"No",
   sig_name:"Pat Morgan",sig_title:"Sales Manager",cert_role:"Producer",cert_name:"Pat Morgan",cert_title:"Sales Manager",cert_phone:"905-555-0150",cert_email:"p.morgan@example-steelproc.ca",prod_mode:"Same as exporter",cert_date:"2026-11-23",
   items:[{part:"GI-0.8x1250",desc:"Hot-dip galvanized nonalloy steel coil, 0.8 mm × 1250 mm, commercial quality",hts:"7210.49.0091",coo:"CA",qty:"21500",uom:"KG",unit:"1.15",kg:"21500",pkgs:"2",fta:"Yes",crit:"B",pga:"steel",src:"Supplier invoice ESP-2026-1123"},
@@ -400,7 +400,7 @@ const EX={
  rep:["U.S. import: U.S. goods returned after repair in Mexico",()=>({mode:"imp",ekind:"repair",req_name:"Sam Lee",req_dept:"Maintenance (MRO)",req_email:"s.lee@example-stamping.com",req_date:"2026-11-23",ship_date:"2026-11-28",
   shp_co:"Example Hidráulica S.A. de C.V.",shp_contact:"Servicio",shp_addr:"Av. Ejemplo 120\nMonterrey, NL 64000\nMexico",shp_phone:"+52 81 5555 0100",shp_country:"MX",
   con_co:"Example Stamping LLC",con_contact:"Maintenance",con_addr:"2500 Example Ave\nDetroit, MI 48201\nUnited States",con_phone:"313-555-0190",
-  ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",bond:"Continuous bond",
+  ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",broker_contact:"Entry Desk",broker_phone:"313-555-0177",broker_email:"entries@example-brokers.com",bond:"Continuous bond",
   inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"REP-2026-0412",po:"MRO-60117",related:"No",fterms:"Prepaid",tmode:"Truck",carrier:"Example Freight Lines",port:"Laredo, TX (2304)",hazmat:"No",
   exp_date:"2026-10-20",exp_ref:"Export invoice MRO-60117, BOL-1020-03",rep_co:"Example Hidráulica S.A. de C.V.",rep_addr:"Av. Ejemplo 120\nMonterrey, NL 64000\nMexico",warranty:"No",rep_desc:"Replaced seals and bearings, re-machined pump housing, pressure-tested",rep_cost:"1850",rep_after:"6200",
   sig_name:"Sam Lee",sig_title:"Maintenance Supervisor",
@@ -408,13 +408,13 @@ const EX={
  au:["U.S. import: Australian wine and seafood, AUSFTA supporting statement",()=>({mode:"imp",ekind:"consumption",req_name:"Taylor Kim",req_dept:"Purchasing",req_email:"t.kim@example-foods.com",req_date:"2026-11-28",ship_date:"2026-12-18",
   shp_co:"Example Estates Pty Ltd",shp_contact:"Export",shp_addr:"10 Example St\nAdelaide SA 5000\nAustralia",shp_phone:"+61 8 5550 0100",shp_country:"AU",
   con_co:"Example Fine Foods LLC",con_contact:"Receiving",con_addr:"450 Example Blvd\nLos Angeles, CA 90021\nUnited States",con_phone:"213-555-0144",
-  ior_same:true,ior_no:"95-1234567",broker:"Example Customs Brokers",bond:"Continuous bond",
+  ior_same:true,ior_no:"95-1234567",broker:"Example Customs Brokers",broker_contact:"Entry Desk",broker_phone:"313-555-0177",broker_email:"entries@example-brokers.com",bond:"Continuous bond",
   inco:"CIF",inco_place:"Long Beach, CA",cur:"USD",inv_no:"EE-2026-0912",po:"EFF-7781",related:"No",fterms:"Prepaid",tmode:"Ocean (containerized)",carrier:"Example Ocean Lines",scac:"EXOL",bol_no:"EXOL261128",port:"Los Angeles / Long Beach, CA",hazmat:"No",
   sig_name:"Taylor Kim",sig_title:"Import Manager",fta_agr:"australia",cert_role:"Importer",cert_name:"Taylor Kim",cert_title:"Import Manager",cert_phone:"213-555-0144",cert_email:"t.kim@example-foods.com",cert_date:"2026-11-28",
   fta_cost:"Wine: grapes grown and harvested in South Australia; crushed, fermented, aged and bottled at the producer's winery in Adelaide. Bottles and labels non-originating; tariff shift met under General Note 28.\nShrimp: wild-caught by Australian-flagged vessel in Australian waters; frozen on board (wholly obtained).",
   items:[{part:"SHZ-750",desc:"Shiraz red wine in 750 ml bottles (example)",hts:"",coo:"AU",qty:"1200",uom:"PCS",unit:"9.50",kg:"1500",pkgs:"10",fta:"Yes",crit:"Wholly obtained / tariff shift, General Note 28",pga:"alcohol",src:"Supplier invoice EE-2026-0912"},
          {part:"PRN-FZ-2KG",desc:"Frozen wild-caught prawns (shrimp), 2 kg cartons (example)",hts:"",coo:"AU",qty:"400",uom:"PCS",unit:"38",kg:"800",pkgs:"4",fta:"Yes",crit:"Wholly obtained, General Note 28",pga:"seafood",src:"Supplier invoice EE-2026-0912"}]})],
- pe:["U.S. export: machinery parts to Peru, TPA certification",()=>({mode:"exp",exp_type:"Sale",req_name:"Morgan Diaz",req_dept:"Sales",req_email:"m.diaz@example-machine.com",req_date:"2026-11-28",ship_date:"2026-12-05",
+ pe:["U.S. export: machinery parts to Peru, TPA certification",()=>({mode:"exp",exp_type:"Sale",broker:"Example Agencia de Aduanas Peru",broker_contact:"Importaciones",broker_phone:"+51 1 555 0188",broker_email:"imports@example-aduanas.pe",req_name:"Morgan Diaz",req_dept:"Sales",req_email:"m.diaz@example-machine.com",req_date:"2026-11-28",ship_date:"2026-12-05",
   shp_co:"Example Machine Works Inc.",shp_contact:"Export Desk",shp_addr:"75 Example Rd\nHouston, TX 77002\nUnited States",shp_phone:"713-555-0110",shp_email:"export@example-machine.com",shp_tax:"74-1234567",state_origin:"TX",
   con_co:"Example Minera S.A.C.",con_contact:"Compras",con_addr:"Av. Ejemplo 500\nLima 15001\nPeru",con_phone:"+51 1 555 0100",con_email:"compras@example-minera.pe",con_tax:"20123456789",con_type:"Direct consumer",dest:"PE",
   inco:"CIP",inco_place:"Callao, Peru",cur:"USD",inv_no:"EMW-2026-0311",po:"EM-4410",related:"No",fterms:"Prepaid",tmode:"Ocean (containerized)",carrier:"Example Ocean Lines",scac:"EXOL",bol_no:"EXOL261205",port:"Houston, TX",routed:"No",fwd_co:"Example Forwarding Inc.",fwd_ein:"58-7654321",hazmat:"No",
@@ -424,7 +424,7 @@ const EX={
  tib:["U.S. import: TIB for testing",()=>({mode:"imp",ekind:"tib",tib_sub:"9813.00.30",est_duty:"1240",tib_use:"Endurance testing of prototype gearboxes at the importer's test lab in Detroit, MI. The articles will not be sold, used in production or put to any other use, and will be exported to Germany after testing.",
   req_name:"Chris Allen",req_dept:"R&D",req_date:"2026-11-23",ship_date:"2026-12-02",
   shp_co:"Example Antriebe GmbH",shp_addr:"Beispielstraße 5\n70173 Stuttgart\nGermany",shp_country:"DE",
-  con_co:"Example Stamping LLC",con_addr:"2500 Example Ave\nDetroit, MI 48201\nUnited States",ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",bond:"Single transaction bond",
+  con_co:"Example Stamping LLC",con_addr:"2500 Example Ave\nDetroit, MI 48201\nUnited States",ior_same:true,ior_no:"38-1234567",broker:"Example Customs Brokers",broker_contact:"Entry Desk",broker_phone:"313-555-0177",broker_email:"entries@example-brokers.com",bond:"Single transaction bond",
   inco:"DAP",inco_place:"Detroit, MI",cur:"USD",inv_no:"PRO-2026-77",related:"No",fterms:"Prepaid",tmode:"Air",carrier:"Example Air Cargo",pro:"AWB 123-45678901",port:"Detroit, MI (3807)",hazmat:"No",sig_name:"Chris Allen",sig_title:"Test Engineer",
   items:[{part:"GBX-PROTO-3",desc:"Prototype industrial gearbox for testing, not for sale",hts:"",coo:"DE",qty:"2",uom:"EA",unit:"9800",kg:"140",pkgs:"2",fta:"No",src:"Pro forma invoice PRO-2026-77"}]})]};
 
@@ -471,7 +471,7 @@ function renderForm(){
       else if(t==="check")return `<label class="check wide" data-wrap="${k}" ${vis?"":"hidden"}><input type="checkbox" id="${id}" data-k="${k}">${esc(lab(l))}</label>`;
       else if(t==="country")inp=`<select id="${id}" data-k="${k}"><option value="">Select</option>${Object.entries(COUNTRIES).map(([c,n])=>`<option value="${c}">${esc(n)}${FTA[c]?" · FTA":""}</option>`).join("")}</select>`;
       else if(t&&t.startsWith("sel:")){const opts=t.slice(4).split("|");inp=`<select id="${id}" data-k="${k}">${opts.map(o=>`<option value="${esc(o)}">${esc(k==="ekind"?EK[o]:k==="tib_sub"&&o?o+" — "+TIB[o][0]:k==="fta_agr"?(o?AGR[o].n+" ("+AGR[o].c.join(", ")+")":"Automatic from the country"):o||"Select")}</option>`).join("")}</select>`}
-      else inp=`<input id="${id}" data-k="${k}" ${t==="number"?'type="number" min="0" step="any"':t==="date"?'type="date"':""} class="${t==="mono"?"mono":""}">`;
+      else inp=`<input id="${id}" data-k="${k}" ${t==="number"?'type="number" min="0" step="any"':t==="date"?'type="date"':t==="tel"?'type="tel" autocomplete="off"':t==="email"?'type="email" autocomplete="off"':""} class="${t==="mono"?"mono":""}">`;
       return `<label class="f${t==="area"?" wide":""}" data-wrap="${k}" ${vis?"":"hidden"}><span class="${reqd?"req":""}">${esc(lab(l))}</span>${inp}</label>`;
     }).join("");
     return `<section class="panel" data-sec="${si}" ${show?"":"hidden"}><h2>${esc(lab(sec.s))}${sec.t?` <small>${esc(lab(sec.t))}</small>`:""}</h2><div class="fields">${fields}</div></section>`;
@@ -588,6 +588,7 @@ function checks(){
   } else {
     if(ftaOn()&&["stmt","decl","jo","il"].includes(AGR[curAgr()].t))W(`${AGR[curAgr()].n}: no certificate is needed at entry, but the importer must give CBP the ${AGR[curAgr()].t==="stmt"?"supporting statement":"declaration"} on request. Keep the cost and production records.`);
     if(ftaOn()&&AGR[curAgr()].chk)W(`${AGR[curAgr()].n}: details summarized from the regulation’s structure. Check ${AGR[curAgr()].reg}.`);
+    if(S.broker&&!S.broker_phone&&!S.broker_email)W("Add the customs broker's phone or email so the carrier and shipper can send documents.");
     if(S.ekind==="tib"){const t=TIB[S.tib_sub];if(t)W(`TIB bond: ${t[1]===2?"double":"110% of"} the estimated duties and fees. Export within 1 year of import; extensions (CBP Form 3173) up to 3 years in total.`)}
     if(S.ekind==="usret"){const v=totals().val;if(v>2500)W("U.S. goods returned over US$2,500: the foreign shipper's and the importer's declarations (19 CFR 10.1(a)) are required.");else W("U.S. goods returned of US$2,500 or less: declarations not required unless CBP asks; US$250 or less may use CBP Form 3311.")}
     if(S.ekind==="repair"&&["CA","MX"].includes(S.shp_country))W("Repaired in Canada or Mexico: under USMCA Article 2.6 the goods re-enter duty-free whether or not the repair was under warranty. Ask your broker which declarations CBP wants for USMCA repairs.");
@@ -601,6 +602,7 @@ const box=(l,v)=>`<div><span class="lbl">${l}</span><div class="val">${esc(v)||"
 const party=(co,addr,ct,ph,em,tax,taxl)=>pl(co,addr,ct&&("Attn: "+ct),ph&&("Tel: "+ph),em,tax&&((taxl||"Tax ID")+": "+tax));
 const shipper=()=>party(S.shp_co,S.shp_addr,S.shp_contact,S.shp_phone,S.shp_email,S.shp_tax,isExp()?"EIN":"Tax ID");
 const consignee=()=>party(S.con_co,S.con_addr,S.con_contact,S.con_phone,S.con_email,S.con_tax);
+const brk=()=>pl(S.broker,S.broker_contact&&("Attn: "+S.broker_contact),S.broker_phone&&("Tel: "+S.broker_phone),S.broker_email&&("Email: "+S.broker_email));
 const ior=()=>S.ior_same?pl(S.con_co,S.con_addr,S.ior_no&&("IOR no.: "+S.ior_no)):pl(S.ior_co,S.ior_addr,S.ior_no&&("IOR no.: "+S.ior_no));
 const head=(title,sub,meta)=>`<div class="dochead"><div><h3>${title}</h3>${sub?`<div class="lbl" style="margin-top:4px">${sub}</div>`:""}</div><dl class="meta">${meta.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)||"—"}</dd>`).join("")}</dl></div>`;
 const sig=(a,b,c)=>`<div class="sig"><div><span>${esc(a)}</span>Name and signature</div><div><span>${esc(b)}</span>Title</div><div><span>${esc(c)}</span>Date</div></div>`;
@@ -631,7 +633,7 @@ function docCI(){
      ${box(ex?"Seller / USPPI / exporter":"Seller / foreign shipper",shipper())}
      ${box(ex?"Ultimate consignee":"Buyer / ship to",consignee())}
      ${ex?box("Intermediate consignee",pl(S.int_co,S.int_addr)):box("Importer of record",ior())}
-     ${ex?box("Forwarding agent",pl(S.fwd_co,S.fwd_ein&&("EIN: "+S.fwd_ein))):box("Customs broker",S.broker)}
+     ${ex?box("Forwarding agent / destination broker",pl(S.fwd_co,S.fwd_ein&&("EIN: "+S.fwd_ein),S.broker&&("Destination broker: "+brk().replace(/\n/g," · ")))):box("Customs broker",brk())}
    </div>
    <div class="boxes four">
      ${box("Terms of sale (Incoterms® 2020)",[S.inco,S.inco_place].filter(Boolean).join(" "))}
@@ -768,7 +770,7 @@ function docEntry(){
     const tb=TIB[S.tib_sub]||["",2],bond=num(S.est_duty)*tb[1];
     const arr=S.ship_date?new Date(S.ship_date+"T12:00"):null;const by=arr?new Date(arr.getFullYear()+1,arr.getMonth(),arr.getDate()).toISOString().slice(0,10):"";
     return `${head("TIB Entry Statement","Temporary importation under bond · 19 CFR 10.31",[["Invoice no.",S.inv_no],["Arrival",S.ship_date],["Export by",by]])}
-     <div class="boxes">${box("Importer of record",ior())}${box("Foreign shipper",shipper())}${box("HTSUS subheading",S.tib_sub+(tb[0]?" — "+tb[0]:""))}${box("Customs broker / bond",pl(S.broker,S.bond))}</div>
+     <div class="boxes">${box("Importer of record",ior())}${box("Foreign shipper",shipper())}${box("HTSUS subheading",S.tib_sub+(tb[0]?" — "+tb[0]:""))}${box("Customs broker / bond",pl(brk(),S.bond))}</div>
      <table class="doc"><thead><tr><th class="r">#</th><th>Detailed description</th><th>Marks / part no.</th><th>HTSUS (if entered for consumption)</th><th class="r">Qty</th><th class="r">Value (${esc(c)})</th></tr></thead><tbody>${S.items.map((it,i)=>`<tr><td class="r">${i+1}</td><td>${esc(it.desc)}</td><td class="m">${esc(it.part)}</td><td class="m">${esc(it.hts)}</td><td class="r">${fmt(num(it.qty),0)} ${esc(it.uom)}</td><td class="r">${fmt(num(it.qty)*num(it.unit))}</td></tr>`).join("")}</tbody></table>
      <div class="decl"><p><b>Statement of intended use (19 CFR 10.31(a)(3)(ii)).</b> ${esc(S.tib_use)||"________"}</p><p style="margin:0"><b>Declaration (19 CFR 10.31(a)(3)(iii)).</b> The articles will not be put to any use other than the use stated above, and will be exported within the bond period.</p></div>
      <div class="sec">Bond worksheet</div>
@@ -830,6 +832,11 @@ function docREQ(){
      ${box(ex?"Ultimate consignee":"Buyer / ship to",consignee())}
      ${ex?box("Forwarding agent",pl(S.fwd_co,S.fwd_ein&&("EIN: "+S.fwd_ein))):box("Importer of record",ior())}
      ${box("Transport",pl([S.tmode,S.carrier].filter(Boolean).join(" · "),S.port,S.fterms&&("Freight: "+S.fterms)))}
+     <div><span class="lbl">${ex?"Customs broker at destination":"Customs broker"}</span><div class="val">Name: ${esc(S.broker)||"______________________"}
+Contact: ${esc(S.broker_contact)||"____________________"}
+Phone: ${esc(S.broker_phone)||"______________________"}
+Email: ${esc(S.broker_email)||"______________________"}</div></div>
+     ${ex?box("EEI filing",S.eei_filer):box("Customs bond",S.bond)}
    </div>
    <table class="doc"><thead><tr><th class="r">#</th><th>Part no.</th><th>Description</th><th>${ex?"Schedule B / HTS":"HTSUS"}</th><th>Origin</th><th>${ex?"ECCN / USML":"Other agency"}</th><th class="r">Qty</th><th class="r">Value (${esc(S.cur)})</th><th>Value source</th></tr></thead>
    <tbody>${S.items.map((it,i)=>`<tr><td class="r">${i+1}</td><td class="m">${esc(it.part)}</td><td>${esc(it.desc)}</td><td class="m">${esc(it.hts)}</td><td class="m">${esc((it.coo||"").toUpperCase())}</td><td class="m">${ex?esc(it.eccn||(it.usml?"USML "+it.usml:"")):esc(it.pga?PGA[it.pga].a:"")}</td><td class="r">${fmt(num(it.qty),0)} ${esc(it.uom)}</td><td class="r">${fmt(num(it.qty)*num(it.unit))}</td><td>${esc(it.src)}</td></tr>`).join("")}</tbody>
@@ -851,7 +858,7 @@ function docBOL(){
    </div>
    <div class="boxes four">
      ${box("Freight terms",S.fterms)}${box("Mode",S.tmode)}${box("Trailer / container / seal",S.seal)}${box("Customer order / PO",S.po)}
-     ${box("Commercial invoice",S.inv_no)}${box(ex?"Forwarding agent":"Customs broker",ex?S.fwd_co:S.broker)}${box(ex?"Port of export":"Port of entry",S.port)}${box(ex?"Country of destination":"Country of export",cname(ex?S.dest:S.shp_country))}
+     ${box("Commercial invoice",S.inv_no)}${box(ex?"Forwarding agent":"Customs broker",ex?S.fwd_co:pl(S.broker,S.broker_phone&&("Tel: "+S.broker_phone),S.broker_email))}${box(ex?"Port of export":"Port of entry",S.port)}${box(ex?"Country of destination":"Country of export",cname(ex?S.dest:S.shp_country))}
    </div>
    <table class="doc"><thead><tr><th class="r">Pkgs</th><th>Type</th><th class="c">HM</th><th>Commodity description</th><th>NMFC class</th><th class="r">Weight lb</th><th class="r">Weight kg</th></tr></thead>
    <tbody>${rows}</tbody><tfoot><tr><td class="r">${t.pk}</td><td colspan="4">Total net weight</td><td class="r">${fmt(t.kg*KG_LB,1)}</td><td class="r">${fmt(t.kg,1)}</td></tr></tfoot></table>

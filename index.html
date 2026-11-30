@@ -240,6 +240,8 @@ table.doc tfoot td{font-weight:700}
           <label class="f"><span>Insurance</span><input id="insur" data-k="insur" type="number" min="0" step="0.01"></label>
           <label class="f"><span>Other charges</span><input id="other_chg" data-k="other_chg" type="number" min="0" step="0.01"></label>
           <label class="f"><span>Customs broker</span><input id="broker" data-k="broker"></label>
+          <label class="f"><span>Broker phone</span><input id="broker_phone" data-k="broker_phone" type="tel" autocomplete="off"></label>
+          <label class="f"><span>Broker email</span><input id="broker_email" data-k="broker_email" type="email" autocomplete="off"></label>
           <label class="f"><span>U.S. export authorization</span><input id="us_auth" data-k="us_auth" class="mono" placeholder="DDTC licence, agreement, exemption or BIS licence / exception"></label>
           <label class="f"><span>Canadian export permit no.</span><input id="ca_permit" data-k="ca_permit" class="mono" placeholder="GAC permit or general export permit"></label>
         </div>
@@ -356,11 +358,11 @@ table.doc tfoot td{font-weight:700}
 const KEY="xb-ship-request-v1";
 const KG_LB=2.20462;
 const blankItem=()=>({part:"",desc:"",hts:"",coo:"",qty:"",uom:"EA",unit:"",src:"",kg:"",pkgs:"",ptype:"Skid",nmfc:"",usmca:"No",crit:"",eccn:"EAR99",itar:"",eclg:"",eclc:"",ecli:"",hz:"No"});
-const blank=()=>({req_name:"",req_dept:"",req_email:"",req_phone:"",req_date:"",ship_date:"",shp_co:"",shp_contact:"",shp_addr:"",shp_phone:"",shp_tax:"",orig:"",con_co:"",con_contact:"",con_addr:"",con_phone:"",con_email:"",con_tax:"",dest:"",ior_same:true,ior_co:"",ior_tax:"",ior_addr:"",reason:"",inco:"",inco_place:"",cur:"CAD",inv_no:"",po:"",related:"",port:"",freight:"",insur:"",other_chg:"",broker:"",mode:"",carrier:"",scac:"",pro:"",bol_no:"",seal:"",fterms:"",billto:"",instr:"",gross_kg:"",r_export:false,r_decl:false,r_notice:false,r_ref:"",sig_name:"",sig_title:"",notes:"",shp_email:"",cert_role:"",cert_name:"",cert_title:"",cert_phone:"",cert_email:"",cert_co:"",cert_addr:"",prod_mode:"Same as exporter",prod_co:"",prod_addr:"",prod_phone:"",prod_email:"",bl_from:"",bl_to:"",cert_date:"",us_auth:"",ca_permit:"",items:[blankItem()],_example:false});
+const blank=()=>({req_name:"",req_dept:"",req_email:"",req_phone:"",req_date:"",ship_date:"",shp_co:"",shp_contact:"",shp_addr:"",shp_phone:"",shp_tax:"",orig:"",con_co:"",con_contact:"",con_addr:"",con_phone:"",con_email:"",con_tax:"",dest:"",ior_same:true,ior_co:"",ior_tax:"",ior_addr:"",reason:"",inco:"",inco_place:"",cur:"CAD",inv_no:"",po:"",related:"",port:"",freight:"",insur:"",other_chg:"",broker:"",broker_phone:"",broker_email:"",mode:"",carrier:"",scac:"",pro:"",bol_no:"",seal:"",fterms:"",billto:"",instr:"",gross_kg:"",r_export:false,r_decl:false,r_notice:false,r_ref:"",sig_name:"",sig_title:"",notes:"",shp_email:"",cert_role:"",cert_name:"",cert_title:"",cert_phone:"",cert_email:"",cert_co:"",cert_addr:"",prod_mode:"Same as exporter",prod_co:"",prod_addr:"",prod_phone:"",prod_email:"",bl_from:"",bl_to:"",cert_date:"",us_auth:"",ca_permit:"",items:[blankItem()],_example:false});
 const sampleGeneral=()=>Object.assign(blank(),{req_name:"Sofia Martins",req_dept:"Other",req_email:"s.martins@example-pack.ca",req_phone:"905-555-0121",req_date:"2026-11-23",ship_date:"2026-11-25",
  shp_co:"Example Flexible Packaging Ltd.",shp_contact:"Shipping Office",shp_addr:"40 Example Dr\nConcord, ON L4K 0A1\nCanada",shp_phone:"905-555-0120",shp_email:"shipping@example-pack.ca",shp_tax:"123456789RM0001",orig:"CA",
  con_co:"Example Snack Foods Inc.",con_contact:"Receiving",con_addr:"1200 Example Blvd\nBuffalo, NY 14206\nUnited States",con_phone:"716-555-0188",con_email:"receiving@example-snacks.com",con_tax:"16-1234567",dest:"US",ior_same:true,
- reason:"Sale",inco:"FCA",inco_place:"Concord, ON",cur:"USD",inv_no:"EFP-2026-1123",po:"PO-77310",related:"No",port:"Buffalo, NY (0901) – Peace Bridge",freight:"",broker:"Example Customs Brokers",
+ reason:"Sale",inco:"FCA",inco_place:"Concord, ON",cur:"USD",inv_no:"EFP-2026-1123",po:"PO-77310",related:"No",port:"Buffalo, NY (0901) – Peace Bridge",freight:"",broker:"Example Customs Brokers",broker_phone:"905-555-0177",broker_email:"entries@example-brokers.com",
  mode:"LTL",carrier:"Example Freight Lines",scac:"EXFL",pro:"PRO 5520 1123",bol_no:"BOL-1123-01",fterms:"Collect",instr:"Dock hours 07:00–15:00. Keep dry.",gross_kg:"465",
  sig_name:"Sofia Martins",sig_title:"Customer Service Lead",
  cert_role:"Exporter",cert_name:"Sofia Martins",cert_title:"Customer Service Lead",cert_phone:"905-555-0121",cert_email:"s.martins@example-pack.ca",prod_mode:"Same as exporter",cert_date:"2026-11-23",
@@ -371,7 +373,7 @@ const sampleGeneral=()=>Object.assign(blank(),{req_name:"Sofia Martins",req_dept
 const sampleUSExport=()=>Object.assign(blank(),{req_name:"Jordan Reyes",req_dept:"Engineering (machine)",req_email:"j.reyes@example-optics.com",req_phone:"716-555-0144",req_date:"2026-11-23",ship_date:"2026-11-26",
  shp_co:"Example Optics LLC",shp_contact:"Export Compliance",shp_addr:"500 Example Ave\nBuffalo, NY 14203\nUnited States",shp_phone:"716-555-0140",shp_email:"export@example-optics.com",shp_tax:"16-7654321",orig:"US",
  con_co:"Example Imaging Systems Inc.",con_contact:"Receiving",con_addr:"300 Example Pkwy\nWaterloo, ON N2L 0A1\nCanada",con_phone:"519-555-0170",con_email:"receiving@example-imaging.ca",con_tax:"987654321RM0001",dest:"CA",ior_same:true,
- reason:"Sale",inco:"DAP",inco_place:"Waterloo, ON",cur:"USD",inv_no:"EOL-2026-1123",po:"EIS-88120",related:"No",port:"Fort Erie, ON – Peace Bridge",freight:"95",broker:"Example Customs Brokers",
+ reason:"Sale",inco:"DAP",inco_place:"Waterloo, ON",cur:"USD",inv_no:"EOL-2026-1123",po:"EIS-88120",related:"No",port:"Fort Erie, ON – Peace Bridge",freight:"95",broker:"Example Customs Brokers",broker_phone:"905-555-0177",broker_email:"entries@example-brokers.com",
  us_auth:"",ca_permit:"",mode:"Courier",carrier:"Example Courier",pro:"1Z EX4 2026 1123",bol_no:"BOL-1123-02",fterms:"Prepaid",gross_kg:"4.5",
  sig_name:"Jordan Reyes",sig_title:"Export Compliance Lead",
  items:[
@@ -382,7 +384,7 @@ const sampleUSExport=()=>Object.assign(blank(),{req_name:"Jordan Reyes",req_dept
 const sampleCAExport=()=>Object.assign(blank(),{req_name:"Alex Chen",req_dept:"Engineering (machine)",req_email:"a.chen@example-imaging.ca",req_phone:"519-555-0177",req_date:"2026-11-23",ship_date:"2026-11-26",
  shp_co:"Example Imaging Systems Inc.",shp_contact:"Shipping Office",shp_addr:"300 Example Pkwy\nWaterloo, ON N2L 0A1\nCanada",shp_phone:"519-555-0170",shp_email:"shipping@example-imaging.ca",shp_tax:"987654321RM0001",orig:"CA",
  con_co:"Example Vision Labs LLC",con_contact:"Receiving",con_addr:"77 Example St\nBuffalo, NY 14202\nUnited States",con_phone:"716-555-0133",con_email:"receiving@example-vision.com",con_tax:"16-7654321",dest:"US",ior_same:true,
- reason:"Sale",inco:"FCA",inco_place:"Waterloo, ON",cur:"USD",inv_no:"EIS-2026-1123",po:"EV-40217",related:"No",port:"Buffalo, NY (0901) – Peace Bridge",freight:"85",broker:"Example Customs Brokers",
+ reason:"Sale",inco:"FCA",inco_place:"Waterloo, ON",cur:"USD",inv_no:"EIS-2026-1123",po:"EV-40217",related:"No",port:"Buffalo, NY (0901) – Peace Bridge",freight:"85",broker:"Example Customs Brokers",broker_phone:"905-555-0177",broker_email:"entries@example-brokers.com",
  us_auth:"",ca_permit:"",mode:"Courier",carrier:"Example Courier",pro:"1Z EX4 2026 1124",bol_no:"BOL-1123-03",fterms:"Prepaid",gross_kg:"9",
  sig_name:"Alex Chen",sig_title:"Export Compliance Lead",
  items:[
@@ -590,7 +592,7 @@ function renderCI(){
      ${box("Shipper / Exporter (Seller)",[S.shp_co,S.shp_addr,S.shp_contact&&("Attn: "+S.shp_contact),S.shp_phone&&("Tel: "+S.shp_phone),S.shp_tax&&("Tax ID: "+S.shp_tax)].filter(Boolean).join("\n"))}
      ${box("Consignee (Ship to / Buyer)",[S.con_co,S.con_addr,S.con_contact&&("Attn: "+S.con_contact),S.con_phone&&("Tel: "+S.con_phone),S.con_email,S.con_tax&&("Tax ID: "+S.con_tax)].filter(Boolean).join("\n"))}
      ${box("Importer of record",ior)}
-     ${box("Customs broker",S.broker)}
+     ${box("Customs broker",[S.broker,S.broker_phone&&("Tel: "+S.broker_phone),S.broker_email&&("Email: "+S.broker_email)].filter(Boolean).join("\n"))}
      ${box("U.S. export authorization",S.us_auth)}
      ${box("Canadian export permit",S.ca_permit)}
    </div>
@@ -647,7 +649,7 @@ function renderBOL(){
      ${box("Trailer / seal no.",S.seal)}
      ${box("Customer order / PO",S.po)}
      ${box("Commercial invoice",S.inv_no)}
-     ${box("Customs broker",S.broker)}
+     ${box("Customs broker",[S.broker,S.broker_phone&&("Tel: "+S.broker_phone),S.broker_email&&("Email: "+S.broker_email)].filter(Boolean).join("\n"))}
      ${box("Port of crossing",S.port)}
      ${box("Destination country",countryName[S.dest]||"")}
    </div>
