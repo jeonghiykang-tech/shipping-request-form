@@ -929,7 +929,7 @@ function docCHK(){
 /* ---------- tabs and refresh ---------- */
 let cur="form";
 function docList(){
-  const d=[["req","Shipping request",docREQ],["ci","Commercial invoice",docCI],["bol","Bill of lading",docBOL]];
+  const d=[["ci","Commercial invoice",docCI],["bol","Bill of lading",docBOL]];
   if(isExp())d.push(["sli","SLI",docSLI]);
   if(ftaOn())d.push(["fta",{cert:"FTA certification",stmt:"FTA supporting statement",decl:"FTA declaration",jo:"FTA declaration",il:isExp()?"Israel invoice declaration":"FTA declaration"}[AGR[curAgr()].t],docFTA]);
   if(!isExp()&&S.ekind!=="consumption")d.push(["entry",{tib:"TIB statement",usret:"Goods returned declarations",forret:"Foreign goods returned",repair:"Repair declarations"}[S.ekind],docEntry]);
