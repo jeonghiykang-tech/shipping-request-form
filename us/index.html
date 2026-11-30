@@ -159,9 +159,24 @@ table.doc td.c,table.doc th.c{text-align:center}
 .sitefoot{margin-top:24px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
 .sitefoot a{color:var(--accent)}
 .sel{user-select:all}
-a.btnlink{display:inline-flex;align-items:center;font:inherit;font-size:14px;border-radius:6px;border:1px solid var(--line);color:var(--fg);padding:7px 12px;text-decoration:none}
+a.btnlink{display:inline-flex;align-items:center;font:inherit;font-size:16px;border-radius:6px;border:1px solid var(--line);color:var(--fg);padding:7px 12px;text-decoration:none}
 a.btnlink:hover{border-color:var(--accent)}
 @media print{.modes,.loadex,.adbox,.sitefoot{display:none!important}}
+/* readability and touch targets */
+body{font-size:16px;line-height:1.5}
+input,select,textarea{font-size:16px}
+button,select,a.btnlink,input:not([type=checkbox]){min-height:44px}
+nav.tabs button{min-height:44px}
+label.f{font-size:14px}
+label.check{font-size:15px;min-height:44px}
+label.check input{width:22px;height:22px}
+.sub,.hint,.totals,ul.issues li,.example,.mode span,h2 small{font-size:15px}
+.mode b{font-size:17px}
+table.items{font-size:15px}
+table.items th{font-size:12px}
+table.items input,table.items select{font-size:16px;min-height:44px}
+.rowdel{min-width:44px}
+.mode{min-height:64px}
 </style>
 </head>
 <body>
@@ -928,11 +943,12 @@ function refresh(){
   $("issues").innerHTML=iss.map(([k,m])=>`<li class="${k}">${esc(m)}</li>`).join("")||`<li class="ok">All required fields are complete.</li>`;
   const docs=docList();
   if(cur!=="form"&&!docs.some(d=>d[0]===cur))cur="form";
-  $("tabs").innerHTML=`<button role="tab" data-tab="form" aria-selected="${cur==="form"}"><span class="n">1</span>Request</button>`+docs.map((d,i)=>`<button role="tab" data-tab="${d[0]}" aria-selected="${cur===d[0]}"><span class="n">${i+2}</span>${esc(d[1])}</button>`).join("");
+  $("tabs").innerHTML=`<button role="tab" data-tab="form" aria-selected="${cur==="form"}"><span class="n">1</span>Fill in form</button>`+docs.map((d,i)=>`<button role="tab" data-tab="${d[0]}" aria-selected="${cur===d[0]}"><span class="n">${i+2}</span>${esc(d[1])}</button>`).join("");
   $("tab-form").hidden=cur!=="form";
   const hint=errs?`Draft: ${errs} item${errs>1?"s":""} still to fix on the request.`:"Built from the request. Changes on the request update this document.";
   $("docs").innerHTML=docs.map(([id,l,fn])=>`<div data-doc="${id}" ${cur===id?"":"hidden"}><div class="docbar"><span class="hint">${esc(hint)}</span><span class="tools"><button type="button" class="primary" data-print>Print / Save as PDF</button> <button type="button" data-tab="form">Edit request</button></span></div><div class="paperwrap"><div class="paper">${cur===id?fn():""}</div></div></div>`).join("");
 }
+$("tabs").addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;const b=[...$("tabs").querySelectorAll("button")];let i=b.indexOf(document.activeElement);if(i<0)return;e.preventDefault();i=e.key==="Home"?0:e.key==="End"?b.length-1:(i+(e.key==="ArrowRight"?1:-1)+b.length)%b.length;cur=b[i].dataset.tab;refresh();$("tabs").querySelectorAll("button")[i].focus()});
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-tab]");if(t){cur=t.dataset.tab;refresh();window.scrollTo({top:0})}
   if(e.target.closest("[data-print]"))window.print();
